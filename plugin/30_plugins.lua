@@ -126,6 +126,40 @@ now(function()
   })
 end)
 
+now(function()
+  vim.pack.add({
+    {
+      src = 'https://github.com/folke/snacks.nvim',
+      version = vim.version.range('^2'),
+    },
+  })
+
+  require('snacks').setup({
+    indent = {
+      enabled = true,
+      indent = { char = '▏', only_scope = false },
+      scope = { char = '▏', hl = 'SnacksIndent' },
+      animate = { enabled = false },
+    },
+    picker = {
+      enabled = true,
+      layout = {
+        layout = {
+          backdrop = false,
+        },
+      },
+      win = {
+        input = {
+          keys = {
+            ['<Esc>'] = { 'close', mode = { 'n', 'i' } },
+          },
+        },
+      },
+    },
+    scope = { enabled = true },
+  })
+end)
+
 now_if_args(function()
   vim.api.nvim_create_autocmd('PackChanged', {
     group = 'custom-config',
@@ -315,7 +349,7 @@ now_if_args(function()
     'html',
     'jsonls',
     'lua_ls',
-    'markdown',
+    'marksman',
     'nushell',
     'oxfmt',
     'oxlint',
@@ -539,40 +573,6 @@ later(function()
 end)
 
 later(function() require('mini.surround').setup({ silent = true }) end)
-
-later(function()
-  vim.pack.add({
-    {
-      src = 'https://github.com/folke/snacks.nvim',
-      version = vim.version.range('^2'),
-    },
-  })
-
-  require('snacks').setup({
-    indent = {
-      enabled = true,
-      indent = { char = '▏', only_scope = false },
-      scope = { char = '▏', hl = 'SnacksIndent' },
-      animate = { enabled = false },
-    },
-    picker = {
-      enabled = true,
-      layout = {
-        layout = {
-          backdrop = false,
-        },
-      },
-      win = {
-        input = {
-          keys = {
-            ['<Esc>'] = { 'close', mode = { 'n', 'i' } },
-          },
-        },
-      },
-    },
-    scope = { enabled = true },
-  })
-end)
 
 later(function()
   vim.pack.add({

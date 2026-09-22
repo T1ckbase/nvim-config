@@ -3,8 +3,8 @@ vim.keymap.set('n', 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = tr
 
 vim.keymap.set({ 'n', 'i' }, '<M-J>', '<Cmd>copy .<CR>', { desc = 'Copy Line Down' })
 vim.keymap.set({ 'n', 'i' }, '<M-K>', '<Cmd>copy .-1<CR>', { desc = 'Copy Line Up' })
-vim.keymap.set('x', '<M-J>', ":<C-u>'<,'>copy '<-1<CR>gv=gv", { desc = 'Copy Selection Down' })
-vim.keymap.set('x', '<M-K>', ":<C-u>'<,'>copy '><CR>gv=gv", { desc = 'Copy Selection Up' })
+vim.keymap.set('x', '<M-J>', ":copy '<-1<CR>gv", { desc = 'Copy Selection Down' })
+vim.keymap.set('x', '<M-K>', ":copy '><CR>gv", { desc = 'Copy Selection Up' })
 
 vim.keymap.set('n', '<C-s>', '<Cmd>w<CR>', { desc = 'Write', silent = true })
 
@@ -42,7 +42,7 @@ local format_priority = {
   html = 8,
   cssls = 9,
   jsonls = 10,
-  markdown = 11,
+  -- markdown = 11,
   clangd = 12,
   astro = 13,
   svelte = 14,
