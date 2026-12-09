@@ -8,7 +8,8 @@ vim.keymap.set('x', '<M-K>', ":copy '><CR>gv", { desc = 'Copy Selection Up' })
 
 vim.keymap.set('n', '<C-s>', '<Cmd>w<CR>', { desc = 'Write', silent = true })
 
-vim.keymap.set({ 'i', 'c' }, '<C-v>', '<C-r>+', { desc = 'Paste' })
+vim.keymap.set('i', '<C-v>', '<C-r><C-o>+', { desc = 'Paste' })
+vim.keymap.set('c', '<C-v>', '<C-r>+', { desc = 'Paste' })
 
 vim.keymap.set('n', '<C-Left>', '"<Cmd>vertical resize -" . v:count1 . "<CR>"', { expr = true, replace_keycodes = false, desc = 'Decrease window width' })
 vim.keymap.set('n', '<C-Down>', '"<Cmd>resize -" . v:count1 . "<CR>"', { expr = true, replace_keycodes = false, desc = 'Decrease window height' })
@@ -17,7 +18,6 @@ vim.keymap.set('n', '<C-Right>', '"<Cmd>vertical resize +" . v:count1 . "<CR>"',
 
 -- lsp
 vim.keymap.set('i', '<M-l>', function() vim.lsp.inline_completion.get() end, { desc = 'vim.lsp.inline_completion.get()' })
-vim.keymap.set('n', 'K', function() vim.lsp.buf.hover({ max_width = 100, max_height = 20, border = 'solid' }) end, { desc = 'vim.lsp.buf.hover()' })
 vim.keymap.set('n', '<C-w>d', function() vim.diagnostic.open_float(nil, { focusable = true, border = 'solid' }) end, { desc = 'Show diagnostics under the cursor' })
 vim.keymap.set('n', '<leader>ld', '<C-w>d', { remap = true, desc = 'Show diagnostics under the cursor' })
 vim.keymap.set({ 'n', 'x' }, 'g.', vim.lsp.buf.code_action, { desc = 'Code Action' })
@@ -31,51 +31,59 @@ vim.keymap.set('n', 'gai', function() Snacks.picker.lsp_incoming_calls() end, { 
 vim.keymap.set('n', 'gao', function() Snacks.picker.lsp_outgoing_calls() end, { desc = 'Outgoing Calls' })
 vim.keymap.set('n', 'gw', function() Snacks.picker.lsp_workspace_symbols() end, { desc = 'Workspace Symbols' })
 
-local format_priority = {
-  biome = 1,
-  oxfmt = 2,
-  oxlint = 3,
-  denols = 4,
-  tsc = 5,
-  vtsls = 6,
-  eslint = 7,
-  html = 8,
-  cssls = 9,
-  jsonls = 10,
-  -- markdown = 11,
-  clangd = 12,
-  astro = 13,
-  svelte = 14,
-  nushell = 15,
-  stylua = 16,
-  lua_ls = 17,
-  ruff = 18,
-  ty = 19,
-  rust_analyzer = 20,
-  zls = 21,
-  tombi = 22,
-}
+do
+  local format_priority = {
+    'biome',
+    'oxfmt',
+    'oxlint',
+    'denols',
+    'tsc',
+    'eslint',
+    'html',
+    'cssls',
+    'jsonls',
+    'clangd',
+    'astro',
+    'svelte',
+    'nushell',
+    'stylua',
+    'lua_ls',
+    'ruff',
+    'ty',
+    'rust_analyzer',
+    'zls',
+    'mise',
+    'tombi',
+  }
 
-vim.keymap.set('n', '<leader>lf', function()
-  local clients = vim.lsp.get_clients({
-    bufnr = vim.api.nvim_get_current_buf(),
-    method = 'textDocument/formatting',
-  })
+  local priority = {}
+  for i, name in ipairs(format_priority) do
+    priority[name] = i
+  end
 
-  table.sort(clients, function(a, b)
-    local index_a = format_priority[a.name] or math.huge
-    local index_b = format_priority[b.name] or math.huge
+  vim.keymap.set({ 'n', 'x' }, 'grf', function()
+    local clients = vim.lsp.get_clients({
+      bufnr = vim.api.nvim_get_current_buf(),
+      method = 'textDocument/formatting',
+    })
 
-    if index_a ~= index_b then return index_a < index_b end
+    if #clients > 1 then
+      table.sort(clients, function(a, b)
+        local index_a = priority[a.name] or math.huge
+        local index_b = priority[b.name] or math.huge
 
-    return a.id < b.id
-  end)
+        if index_a ~= index_b then return index_a < index_b end
 
-  local chosen = clients[1]
-  vim.lsp.buf.format({
-    id = chosen and chosen.id,
-  })
-end, { desc = 'Format Buffer' })
+        return a.id < b.id
+      end)
+    end
+
+    local chosen = clients[1]
+    vim.lsp.buf.format({
+      id = chosen and chosen.id,
+    })
+  end, { desc = 'Format Buffer' })
+end
 
 vim.keymap.set('n', '<leader>e', function()
   if MiniFiles.close() == nil then MiniFiles.open() end

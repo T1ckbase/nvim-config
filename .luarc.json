@@ -10,7 +10,7 @@
   "format.enable": false,
   "workspace": {
     "library": [
-      "$VIMRUNTIME/lua",
+      "$VIMRUNTIME",
       "$LOCALAPPDATA/nvim-data/site/pack/core/opt"
     ],
     "checkThirdParty": false

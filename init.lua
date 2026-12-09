@@ -1,5 +1,3 @@
-vim.pack.add({ 'https://github.com/nvim-mini/mini.nvim' })
-
 vim.filetype.add({
   extension = {
     effect = 'hlsl',
@@ -10,3 +8,6 @@ vim.filetype.add({
 })
 
 vim.api.nvim_create_augroup('custom-config', {})
+
+vim.g.mapleader = ' '
+vim.g.maplocalleader = '\\'

@@ -33,23 +33,29 @@ vim.keymap.set('', '<C-F5>', function()
     callback = function() vim.system({ 'neovide' }, { detach = true }) end,
   })
 
-  vim.cmd('qa')
+  pcall(vim.cmd.qa)
 
   vim.api.nvim_del_autocmd(id)
 end, { desc = 'Restart Neovide' })
 
+local group = vim.api.nvim_create_augroup('NeovideScrollAnim', {})
+local scroll_timer
+
 -- https://github.com/neovide/neovide/issues/1771
 vim.api.nvim_create_autocmd('BufLeave', {
-  group = vim.api.nvim_create_augroup('NeovideBufLeave', {}),
+  group = group,
   callback = function()
+    if scroll_timer then vim.fn.timer_stop(scroll_timer) end
     vim.g.neovide_scroll_animation_length = 0
     -- vim.g.neovide_cursor_animation_length = 0
   end,
 })
 vim.api.nvim_create_autocmd('BufEnter', {
-  group = vim.api.nvim_create_augroup('NeovideBufEnter', {}),
+  group = group,
   callback = function()
+    if scroll_timer then vim.fn.timer_stop(scroll_timer) end
     vim.fn.timer_start(70, function()
+      scroll_timer = nil
       vim.g.neovide_scroll_animation_length = 0.04
       -- vim.g.neovide_cursor_animation_length = 0.02
     end)

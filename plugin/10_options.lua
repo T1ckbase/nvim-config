@@ -3,29 +3,24 @@ vim.g.loaded_perl_provider = 0
 vim.g.loaded_python3_provider = 0
 vim.g.loaded_ruby_provider = 0
 
-vim.g.mapleader = ' '
-vim.g.maplocalleader = '\\'
-
+-- TODO: use builtin dir plugin (neovim 0.13)
 vim.g.netrw_altv = 1
 vim.g.netrw_browse_split = 4
 vim.g.netrw_liststyle = 3
 vim.g.netrw_preview = 1
 vim.g.netrw_winsize = 16
 
-vim.opt.background = 'dark'
 vim.opt.backspace = { 'indent', 'eol', 'start', 'nostop' }
 vim.opt.breakindent = true
-vim.opt.clipboard = { 'unnamedplus' } -- Sync with system clipboard
+vim.opt.clipboard = 'unnamedplus'
 -- vim.opt.cmdheight = 0
 vim.opt.colorcolumn = '+0'
 vim.opt.completeopt = { 'menu', 'menuone', 'noinsert', 'popup', 'fuzzy' } -- { 'menu', 'menuone', 'noselect', 'noinsert', 'popup', 'fuzzy', 'nosort' }
 vim.opt.confirm = true
-vim.opt.copyindent = true
 vim.opt.cursorline = true
 vim.opt.cursorlineopt = 'number'
-vim.opt.diffopt = { 'internal', 'filler', 'closeoff', 'indent-heuristic', 'inline:word', 'algorithm:histogram', 'linematch:60' }
+vim.opt.diffopt = { 'internal', 'filler', 'closeoff', 'indent-heuristic', 'inline:char', 'algorithm:histogram', 'linematch:60' }
 vim.opt.expandtab = true -- Use spaces instead of tabs
-vim.opt.fileformat = 'unix'
 vim.opt.fileformats = { 'unix', 'dos' }
 vim.opt.fillchars = {
   -- fold = '·',
@@ -37,9 +32,10 @@ vim.opt.fillchars = {
   eob = ' ',
 }
 vim.opt.foldcolumn = '1'
-vim.opt.foldlevelstart = 999
+vim.opt.foldlevelstart = 99
 vim.opt.foldtext = ''
-vim.opt.guicursor = 'n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20'
+vim.opt.formatoptions = 'jqB'
+vim.opt.guicursor = { 'n-v-c-sm:block-Cursor', 'i-ci-ve:ver25-Cursor', 'r-cr-o:hor20-Cursor', 't:block-TermCursor' }
 vim.opt.ignorecase = true
 -- vim.opt.inccommand = 'split'
 vim.opt.infercase = true
@@ -49,14 +45,13 @@ vim.opt.mouse = 'a'
 -- vim.opt.mousemoveevent = true
 vim.opt.number = true
 -- vim.opt.numberwidth = 1
-vim.opt.path = { '.', '', '**' }
+-- vim.opt.path = { '.', '', '**' }
 vim.opt.pumheight = 16
 vim.opt.relativenumber = true
 vim.opt.ruler = false
 vim.opt.scrolloff = 4
 vim.opt.shiftround = true
 vim.opt.shiftwidth = 0 -- number of space inserted for indentation; when zero the 'tabstop' value will be used
-vim.opt.showcmd = false
 vim.opt.showmode = false
 vim.opt.showtabline = 2
 vim.opt.sidescrolloff = 8
@@ -81,20 +76,14 @@ vim.opt.wildmode = { 'longest:full', 'full' } -- { 'noselect', 'full' }
 vim.opt.wildoptions = { 'pum', 'tagfile' } -- { 'fuzzy', 'pum', 'tagfile' }
 vim.opt.winborder = 'none'
 vim.opt.wrap = false
-vim.opt.writebackup = false
 
-require('mini.misc').safely('later', function()
+do
   vim.diagnostic.config({
-    -- virtual_text = true,
     virtual_text = {
       severity = { min = vim.diagnostic.severity.INFO },
     },
-    -- underline = true,
     underline = {
-      severity = {
-        min = vim.diagnostic.severity.HINT,
-        max = vim.diagnostic.severity.ERROR,
-      },
+      severity = { min = vim.diagnostic.severity.HINT },
     },
     update_in_insert = true,
     severity_sort = true,
@@ -117,4 +106,4 @@ require('mini.misc').safely('later', function()
       },
     },
   })
-end)
+end
