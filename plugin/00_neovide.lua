@@ -45,7 +45,10 @@ local scroll_timer
 vim.api.nvim_create_autocmd('BufLeave', {
   group = group,
   callback = function()
-    if scroll_timer then vim.fn.timer_stop(scroll_timer) end
+    if scroll_timer then
+      vim.fn.timer_stop(scroll_timer)
+      scroll_timer = nil
+    end
     vim.g.neovide_scroll_animation_length = 0
     -- vim.g.neovide_cursor_animation_length = 0
   end,
@@ -54,7 +57,7 @@ vim.api.nvim_create_autocmd('BufEnter', {
   group = group,
   callback = function()
     if scroll_timer then vim.fn.timer_stop(scroll_timer) end
-    vim.fn.timer_start(70, function()
+    scroll_timer = vim.fn.timer_start(70, function()
       scroll_timer = nil
       vim.g.neovide_scroll_animation_length = 0.04
       -- vim.g.neovide_cursor_animation_length = 0.02

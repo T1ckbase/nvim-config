@@ -1,17 +1,29 @@
 {
-  "$schema": "https://raw.githubusercontent.com/sumneko/vscode-lua/master/setting/schema.json",
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
   "runtime": {
     "version": "LuaJIT",
     "path": [
+      "?.lua",
+      "?/init.lua",
       "lua/?.lua",
       "lua/?/init.lua"
-    ]
+    ],
+    "pathStrict": true
   },
-  "format.enable": false,
+  "format": {
+    "enable": false
+  },
   "workspace": {
     "library": [
-      "$VIMRUNTIME",
-      "$LOCALAPPDATA/nvim-data/site/pack/core/opt"
+      "$VIMRUNTIME/lua",
+      "${3rd}/luv/library",
+      "$LOCALAPPDATA/nvim-data/site/pack/core/opt/blink.cmp/lua",
+      "$LOCALAPPDATA/nvim-data/site/pack/core/opt/mini.nvim/lua",
+      "$LOCALAPPDATA/nvim-data/site/pack/core/opt/nvim-lspconfig/lua",
+      "$LOCALAPPDATA/nvim-data/site/pack/core/opt/nvim-treesitter/lua",
+      "$LOCALAPPDATA/nvim-data/site/pack/core/opt/nvim-treesitter-textobjects/lua",
+      "$LOCALAPPDATA/nvim-data/site/pack/core/opt/snacks.nvim/lua",
+      "$LOCALAPPDATA/nvim-data/site/pack/core/opt/ts-comments.nvim/lua"
     ],
     "checkThirdParty": false
   }

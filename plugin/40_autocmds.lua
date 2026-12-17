@@ -4,7 +4,6 @@ vim.api.nvim_create_autocmd('BufWritePost', {
   callback = function(args)
     local bufnr = args.buf
 
-    -- Skip buffers where this is not useful.
     if not vim.api.nvim_buf_is_valid(bufnr) then return end
     if vim.bo[bufnr].buftype ~= '' or vim.bo[bufnr].binary or not vim.bo[bufnr].modifiable then return end
     local ec = vim.b[bufnr].editorconfig
@@ -29,6 +28,7 @@ vim.api.nvim_create_autocmd('BufWritePost', {
 vim.api.nvim_create_autocmd('FileType', {
   group = 'custom-config',
   callback = function()
+    ---@diagnostic disable-next-line: param-type-mismatch
     vim.opt_local.formatoptions:remove({ 't', 'c', 'r', 'o' })
     vim.opt_local.formatoptions:append('B')
   end,
@@ -47,8 +47,5 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 vim.api.nvim_create_autocmd('TextYankPost', {
   group = 'custom-config',
-  callback = function()
-    vim.hl.on_yank({ timeout = 80 })
-    -- vim.hl.hl_op({ timeout = 80 }) -- neovim 0.13
-  end,
+  callback = function() vim.hl.hl_op({ timeout = 80 }) end,
 })

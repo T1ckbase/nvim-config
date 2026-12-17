@@ -1,12 +1,12 @@
-vim.keymap.set('n', 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
-vim.keymap.set('n', 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
+vim.keymap.set({ 'n', 'x' }, 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
+vim.keymap.set({ 'n', 'x' }, 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 
 vim.keymap.set({ 'n', 'i' }, '<M-J>', '<Cmd>copy .<CR>', { desc = 'Copy Line Down' })
 vim.keymap.set({ 'n', 'i' }, '<M-K>', '<Cmd>copy .-1<CR>', { desc = 'Copy Line Up' })
 vim.keymap.set('x', '<M-J>', ":copy '<-1<CR>gv", { desc = 'Copy Selection Down' })
 vim.keymap.set('x', '<M-K>', ":copy '><CR>gv", { desc = 'Copy Selection Up' })
 
-vim.keymap.set('n', '<C-s>', '<Cmd>w<CR>', { desc = 'Write', silent = true })
+vim.keymap.set({ 'n', 'x' }, '<C-s>', '<Cmd>w<CR>', { desc = 'Write', silent = true })
 
 vim.keymap.set('i', '<C-v>', '<C-r><C-o>+', { desc = 'Paste' })
 vim.keymap.set('c', '<C-v>', '<C-r>+', { desc = 'Paste' })
@@ -18,9 +18,6 @@ vim.keymap.set('n', '<C-Right>', '"<Cmd>vertical resize +" . v:count1 . "<CR>"',
 
 -- lsp
 vim.keymap.set('i', '<M-l>', function() vim.lsp.inline_completion.get() end, { desc = 'vim.lsp.inline_completion.get()' })
-vim.keymap.set('n', '<C-w>d', function() vim.diagnostic.open_float(nil, { focusable = true, border = 'solid' }) end, { desc = 'Show diagnostics under the cursor' })
-vim.keymap.set('n', '<leader>ld', '<C-w>d', { remap = true, desc = 'Show diagnostics under the cursor' })
-vim.keymap.set({ 'n', 'x' }, 'g.', vim.lsp.buf.code_action, { desc = 'Code Action' })
 vim.keymap.set('n', 'gd', function() Snacks.picker.lsp_definitions() end, { desc = 'Goto Definition' })
 vim.keymap.set('n', 'gD', function() Snacks.picker.lsp_declarations() end, { desc = 'Goto Declaration' })
 vim.keymap.set('n', 'gO', function() Snacks.picker.lsp_symbols() end, { desc = 'Document symbols' })
@@ -35,13 +32,13 @@ do
   local format_priority = {
     'biome',
     'oxfmt',
-    'oxlint',
     'denols',
     'tsc',
     'eslint',
     'html',
     'cssls',
     'jsonls',
+    'yamlls',
     'clangd',
     'astro',
     'svelte',
@@ -49,7 +46,6 @@ do
     'stylua',
     'lua_ls',
     'ruff',
-    'ty',
     'rust_analyzer',
     'zls',
     'mise',
@@ -62,9 +58,11 @@ do
   end
 
   vim.keymap.set({ 'n', 'x' }, 'grf', function()
+    local mode = vim.api.nvim_get_mode().mode
+    local method = (mode == 'v' or mode == 'V') and 'textDocument/rangeFormatting' or 'textDocument/formatting'
     local clients = vim.lsp.get_clients({
       bufnr = vim.api.nvim_get_current_buf(),
-      method = 'textDocument/formatting',
+      method = method,
     })
 
     if #clients > 1 then
@@ -79,9 +77,7 @@ do
     end
 
     local chosen = clients[1]
-    vim.lsp.buf.format({
-      id = chosen and chosen.id,
-    })
+    vim.lsp.buf.format({ id = chosen and chosen.id })
   end, { desc = 'Format Buffer' })
 end
 

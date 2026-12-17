@@ -27,7 +27,7 @@
   },
   "Property getter": {
     "prefix": "get",
-    "body": ["", "public get ${1:value}() : ${2:string} {", "\t${3:return $0}", "}", ""],
+    "body": ["", "public get ${1:value}() : ${2:string} {", "\treturn $0;", "}", ""],
     "description": "Property getter"
   },
   "Log to the console": {

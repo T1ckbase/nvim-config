@@ -1,0 +1,7 @@
+{
+  "If err != nil": {
+    "prefix": "iferr",
+    "body": ["if err != nil {", "\t${1:return err}", "}", "$0"],
+    "description": "Snippet for if err != nil"
+  }
+}

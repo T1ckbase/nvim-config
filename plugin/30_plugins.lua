@@ -4,7 +4,7 @@ vim.api.nvim_create_autocmd('PackChanged', {
     local name, kind = args.data.spec.name, args.data.kind
     if name == 'nvim-treesitter' and kind == 'update' then
       if not args.data.active then vim.cmd.packadd('nvim-treesitter') end
-      require('nvim-treesitter.install').update({}, { summary = true })
+      require('nvim-treesitter').update({}, { summary = true })
     end
   end,
 })
@@ -18,7 +18,7 @@ vim.pack.add({
   { src = 'https://github.com/folke/snacks.nvim', version = vim.version.range('^2') },
   { src = 'https://github.com/saghen/blink.cmp', version = vim.version.range('^1') },
   'https://github.com/sainnhe/gruvbox-material',
-}, { load = true })
+})
 
 do
   vim.g.gruvbox_material_foreground = 'mix'
@@ -37,93 +37,84 @@ end
 
 require('mini.icons').setup()
 
-do
-  require('mini.misc').setup()
-  MiniMisc.setup_restore_cursor()
-end
+require('mini.misc').setup()
+MiniMisc.setup_restore_cursor()
 
 require('mini.notify').setup()
-
 require('mini.sessions').setup()
 
-do
-  require('mini.statusline').setup({
-    use_icons = true,
-    content = {
-      active = function()
-        local mode, mode_hl = MiniStatusline.section_mode({ trunc_width = 120 })
-        mode = string.upper(mode)
+require('mini.statusline').setup({
+  use_icons = true,
+  content = {
+    active = function()
+      local mode, mode_hl = MiniStatusline.section_mode({ trunc_width = 120 })
+      mode = string.upper(mode)
 
-        -- local macro_recording = utils.status.macro_recording({})
-        local git = MiniStatusline.section_git({ trunc_width = 40 })
-        local diff = MiniStatusline.section_diff({ trunc_width = 75, icon = '' })
-        local filename = (vim.bo.buftype == 'terminal' and '%t' or "%{expand('%:.')}%m%r") -- MiniStatusline.section_filename({ trunc_width = 140 })
-        local diagnostics = MiniStatusline.section_diagnostics({ trunc_width = 75, icon = '', signs = { ERROR = '󰅚 ', WARN = '󰀪 ', INFO = '󰋽 ', HINT = '󰌶 ' } })
-        local search = MiniStatusline.section_searchcount({ trunc_width = 75 })
-        local lsp = MiniStatusline.section_lsp({ trunc_width = 75 }) -- utils.status.lsp({ trunc_width = 100 }) -- MiniStatusline.section_lsp({ trunc_width = 75 })
-        local fileinfo = MiniStatusline.section_fileinfo({ trunc_width = 120 })
-        local location = MiniStatusline.section_location({ trunc_width = 75 })
-        local percentage = '%P'
+      -- local macro_recording = utils.status.macro_recording({})
+      local git = MiniStatusline.section_git({ trunc_width = 40 })
+      local diff = MiniStatusline.section_diff({ trunc_width = 75, icon = '' })
+      local filename = (vim.bo.buftype == 'terminal' and '%t' or "%{expand('%:.')}%m%r") -- MiniStatusline.section_filename({ trunc_width = 140 })
+      local diagnostics = MiniStatusline.section_diagnostics({ trunc_width = 75, icon = '', signs = { ERROR = '󰅚 ', WARN = '󰀪 ', INFO = '󰋽 ', HINT = '󰌶 ' } })
+      local search = MiniStatusline.section_searchcount({ trunc_width = 75 })
+      local lsp = MiniStatusline.section_lsp({ trunc_width = 75 }) -- utils.status.lsp({ trunc_width = 100 }) -- MiniStatusline.section_lsp({ trunc_width = 75 })
+      local fileinfo = MiniStatusline.section_fileinfo({ trunc_width = 120 })
+      local location = MiniStatusline.section_location({ trunc_width = 75 })
+      local percentage = '%P'
 
-        return MiniStatusline.combine_groups({
-          { hl = mode_hl, strings = { mode } },
-          { hl = 'MiniStatuslineDevinfo', strings = { git, diff } },
-          '%<',
-          { hl = 'MiniStatuslineFilename', strings = { filename } },
-          { hl = 'MiniStatuslineDevinfo', strings = { diagnostics } },
-          '%=',
-          { hl = 'MiniStatuslineDevinfo', strings = { search } },
-          '%=',
-          { hl = 'MiniStatuslineDevinfo', strings = { lsp } },
-          { hl = 'MiniStatuslineFileinfo', strings = { fileinfo } },
-          { hl = mode_hl, strings = { location, percentage } },
-        })
-      end,
-    },
-  })
-end
-
-do
-  require('mini.tabline').setup({
-    format = function(buf_id, label)
-      local suffix = vim.bo[buf_id].modified and ' ' or '  '
-      local default_formatted = MiniTabline.default_format(buf_id, label)
-      return ' ' .. default_formatted .. suffix
+      return MiniStatusline.combine_groups({
+        { hl = mode_hl, strings = { mode } },
+        { hl = 'MiniStatuslineDevinfo', strings = { git, diff } },
+        '%<',
+        { hl = 'MiniStatuslineFilename', strings = { filename } },
+        { hl = 'MiniStatuslineDevinfo', strings = { diagnostics } },
+        '%=',
+        { hl = 'MiniStatuslineDevinfo', strings = { search } },
+        '%=',
+        { hl = 'MiniStatuslineDevinfo', strings = { lsp } },
+        { hl = 'MiniStatuslineFileinfo', strings = { fileinfo } },
+        { hl = mode_hl, strings = { location, percentage } },
+      })
     end,
-    tabpage_section = 'right',
-  })
-end
+  },
+})
 
-do
-  require('snacks').setup({
-    image = {
-      enabled = true,
-      force = vim.env.TERM_PROGRAM == 'rex',
-    },
-    indent = {
-      enabled = true,
-      indent = { char = '▏', only_scope = false },
-      scope = { char = '▏', hl = 'SnacksIndent' },
-      animate = { enabled = false },
-    },
-    picker = {
-      enabled = true,
+require('mini.tabline').setup({
+  format = function(buf_id, label)
+    local suffix = vim.bo[buf_id].modified and ' ' or '  '
+    local default_formatted = MiniTabline.default_format(buf_id, label)
+    return ' ' .. default_formatted .. suffix
+  end,
+  tabpage_section = 'right',
+})
+
+require('snacks').setup({
+  image = {
+    enabled = true,
+    force = vim.env.TERM_PROGRAM == 'rex',
+  },
+  indent = {
+    enabled = true,
+    indent = { char = '▏', only_scope = false },
+    scope = { char = '▏', hl = 'SnacksIndent' },
+    animate = { enabled = false },
+  },
+  picker = {
+    enabled = true,
+    layout = {
       layout = {
-        layout = {
-          backdrop = false,
-        },
+        backdrop = false,
       },
-      win = {
-        input = {
-          keys = {
-            ['<Esc>'] = { 'close', mode = { 'n', 'i' } },
-          },
+    },
+    win = {
+      input = {
+        keys = {
+          ['<Esc>'] = { 'close', mode = { 'n', 'i' } },
         },
       },
     },
-    scope = { enabled = true },
-  })
-end
+  },
+  scope = { enabled = true },
+})
 
 do
   local languages = {
@@ -184,15 +175,12 @@ do
 
   require('nvim-treesitter').install(languages)
 
-  local filetypes = vim.iter(languages):map(vim.treesitter.language.get_filetypes):flatten():totable()
-
   vim.api.nvim_create_autocmd('FileType', {
     group = 'custom-config',
-    pattern = filetypes,
     callback = function(args)
       local bufnr = args.buf
       local lang = vim.treesitter.language.get_lang(vim.bo[bufnr].filetype)
-      if not lang then return end
+      if not lang or not vim.list_contains(languages, lang) then return end
 
       local ok, err = pcall(vim.treesitter.start, bufnr, lang)
       if not ok then
@@ -200,14 +188,16 @@ do
         return
       end
 
-      if vim.treesitter.query.get(lang, 'indents') then vim.bo[bufnr].indentexpr = 'v:lua.require("nvim-treesitter").indentexpr()' end
+      if vim.treesitter.query.get(lang, 'indents') then vim.bo[bufnr].indentexpr = require('nvim-treesitter').indentexpr end
 
       if lang ~= 'diff' and vim.treesitter.query.get(lang, 'folds') then
         vim.schedule(function()
           if not vim.api.nvim_buf_is_valid(bufnr) then return end
           for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
-            vim.wo[win][0].foldmethod = 'expr'
-            vim.wo[win][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+            if not vim.wo[win].diff then
+              vim.wo[win][0].foldmethod = 'expr'
+              vim.wo[win][0].foldexpr = vim.treesitter.foldexpr
+            end
           end
         end)
       end
@@ -296,72 +286,56 @@ do
   vim.keymap.set({ 'n', 'x', 'o' }, 'T', ts_repeat_move.builtin_T_expr, { expr = true, desc = 'Repeatable T' })
 end
 
-do
-  vim.lsp.enable({
-    'astro',
-    'biome',
-    'cssls',
-    'clangd',
-    'denols',
-    'emmet_language_server',
-    'eslint',
-    'gdscript',
-    'gopls',
-    'html',
-    'jsonls',
-    'lua_ls',
-    'marksman',
-    'mise',
-    'nushell',
-    'oxfmt',
-    'oxlint',
-    'ruff',
-    'rust_analyzer',
-    'stylua',
-    'svelte',
-    'tombi',
-    'tinymist',
-    'tsc',
-    'ty',
-    'yamlls',
-    'zls',
-  })
+vim.lsp.enable({
+  'astro',
+  'biome',
+  'clangd',
+  'cssls',
+  'denols',
+  'emmet_language_server',
+  'eslint',
+  'gdscript',
+  'gopls',
+  'html',
+  'jsonls',
+  'lua_ls',
+  'marksman',
+  'mise',
+  'nushell',
+  'oxfmt',
+  'oxlint',
+  'ruff',
+  'rust_analyzer',
+  'stylua',
+  'svelte',
+  'tinymist',
+  'tombi',
+  'tsc',
+  'ty',
+  'yamlls',
+  'zls',
+})
 
-  vim.lsp.document_color.enable(true, nil, { style = 'virtual' })
-  -- vim.lsp.inline_completion.enable(true, nil)
-end
+vim.lsp.document_color.enable(true, nil, { style = 'virtual' })
+-- vim.lsp.inline_completion.enable(true, nil)
 
--- Step two
-
-do
-  vim.cmd.packadd('nvim.difftool')
-  vim.cmd.packadd('nvim.undotree')
-end
-
-require('mini.extra').setup()
-
-do
-  require('mini.ai').setup({
-    custom_textobjects = {
-      b = false,
-      f = false,
-      a = false,
-      ['?'] = false,
-    },
-    mappings = {
-      around_next = '',
-      inside_next = '',
-      around_last = '',
-      inside_last = '',
-      goto_left = '',
-      goto_right = '',
-    },
-    n_lines = 67,
-    silent = true,
-  })
-end
-
-require('mini.bufremove').setup()
+require('mini.ai').setup({
+  custom_textobjects = {
+    b = false,
+    f = false,
+    a = false,
+    ['?'] = false,
+  },
+  mappings = {
+    around_next = '',
+    inside_next = '',
+    around_last = '',
+    inside_last = '',
+    goto_left = '',
+    goto_right = '',
+  },
+  silent = true,
+})
 
 do
   local miniclue = require('mini.clue')
@@ -407,6 +381,7 @@ do
     },
     window = {
       config = {
+        border = 'solid',
         width = 42,
       },
     },
@@ -415,67 +390,56 @@ end
 
 require('ts-comments').setup()
 
-do
-  require('mini.diff').setup({
-    view = {
-      style = 'sign',
-      signs = { add = '▌', change = '▌', delete = '𝅋' },
-    },
-    source = {
-      require('mini.diff').gen_source.git(),
-      require('mini.diff').gen_source.none(),
-    },
-    mappings = {
-      apply = '',
-      -- reset = 'gH',
-      textobject = 'gh',
-      goto_first = '[H',
-      goto_prev = '[h',
-      goto_next = ']h',
-      goto_last = ']H',
-    },
-  })
-end
+require('mini.diff').setup({
+  view = {
+    style = 'sign',
+    signs = { add = '▌', change = '▌', delete = '𝅋' },
+  },
+  source = {
+    require('mini.diff').gen_source.git(),
+    require('mini.diff').gen_source.none(),
+  },
+  mappings = {
+    apply = '',
+    reset = '',
+    textobject = 'gh',
+    goto_first = '[H',
+    goto_prev = '[h',
+    goto_next = ']h',
+    goto_last = ']H',
+  },
+})
 
-do
-  require('mini.files').setup({
-    mappings = {
-      go_in_plus = '<CR>',
-    },
-    options = {
-      use_as_default_explorer = false,
-    },
-    windows = {
-      preview = false,
-    },
-  })
+require('mini.files').setup({
+  mappings = {
+    go_in_plus = '<CR>',
+  },
+  options = {
+    use_as_default_explorer = false,
+  },
+  windows = {
+    preview = false,
+  },
+})
 
-  vim.api.nvim_create_autocmd('User', {
-    group = 'custom-config',
-    pattern = 'MiniFilesWindowOpen',
-    callback = function(args)
-      local win_id = args.data.win_id
-      local config = vim.api.nvim_win_get_config(win_id)
-      config.border = 'solid'
-      vim.api.nvim_win_set_config(win_id, config)
-    end,
-  })
-end
+vim.api.nvim_create_autocmd('User', {
+  group = 'custom-config',
+  pattern = 'MiniFilesWindowOpen',
+  callback = function(args) vim.api.nvim_win_set_config(args.data.win_id, { border = 'solid' }) end,
+})
 
-do
-  require('mini.git').setup()
+require('mini.git').setup()
 
-  vim.api.nvim_create_autocmd('FileType', {
-    group = 'custom-config',
-    pattern = { 'git', 'diff', 'gitdiff' },
-    callback = function(args)
-      for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
-        vim.wo[win][0].foldmethod = 'expr'
-        vim.wo[win][0].foldexpr = 'v:lua.MiniGit.diff_foldexpr()'
-      end
-    end,
-  })
-end
+vim.api.nvim_create_autocmd('FileType', {
+  group = 'custom-config',
+  pattern = { 'git', 'diff', 'gitdiff' },
+  callback = function(args)
+    for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
+      vim.wo[win][0].foldmethod = 'expr'
+      vim.wo[win][0].foldexpr = MiniGit.diff_foldexpr
+    end
+  end,
+})
 
 require('mini.move').setup()
 
@@ -490,156 +454,91 @@ require('mini.pairs').setup({
   },
 })
 
--- do
---   require('mini.snippets').setup({
---     snippets = {
---       -- require('mini.snippets').gen_loader.from_file(vim.fn.stdpath('config') .. '/snippets/global.json'),
---       require('mini.snippets').gen_loader.from_lang({
---         lang_patterns = {
---           javascriptreact = { 'javascript.json' },
---           jsx = { 'javascript.json' },
---           typescriptreact = { 'typescript.json' },
---           tsx = { 'typescript.json' },
---           markdown_inline = { 'markdown.json' },
---         },
---       }),
---     },
---     mappings = {
---       expand = '',
---       jump_next = '',
---       jump_prev = '',
---       stop = '<C-c>',
---     },
---     expand = {
---       insert = function(snippet, _) vim.snippet.expand(snippet.body) end,
---     },
---   })
---   -- MiniSnippets.start_lsp_server()
--- end
-
 require('mini.surround').setup({ silent = true })
 
-do
-  require('blink.cmp').setup({
-    keymap = {
-      preset = 'none',
-      ['<C-Space>'] = { 'show', 'show_documentation', 'hide_documentation' },
-      ['<C-e>'] = { 'hide', 'fallback' },
-      ['<Tab>'] = { 'select_and_accept', 'snippet_forward', 'fallback' },
-      ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
-      ['<Up>'] = { 'select_prev', 'fallback' },
-      ['<Down>'] = { 'select_next', 'fallback' },
-      ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
-      ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
-      ['<C-b>'] = { 'scroll_documentation_up', 'fallback' },
-      ['<C-f>'] = { 'scroll_documentation_down', 'fallback' },
-      ['<C-s>'] = { 'show_signature', 'hide_signature', 'fallback' },
+require('blink.cmp').setup({
+  keymap = {
+    preset = 'none',
+    ['<C-Space>'] = { 'show', 'show_documentation', 'hide_documentation' },
+    ['<C-e>'] = { 'hide', 'fallback' },
+    ['<Tab>'] = { 'select_and_accept', 'snippet_forward', 'fallback' },
+    ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
+    ['<Up>'] = { 'select_prev', 'fallback' },
+    ['<Down>'] = { 'select_next', 'fallback' },
+    ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
+    ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
+    ['<C-b>'] = { 'scroll_documentation_up', 'fallback' },
+    ['<C-f>'] = { 'scroll_documentation_down', 'fallback' },
+    ['<C-s>'] = { 'show_signature', 'hide_signature', 'fallback' },
+  },
+  cmdline = { enabled = false },
+  completion = {
+    list = { selection = { preselect = true, auto_insert = false } },
+    trigger = {
+      prefetch_on_insert = false,
+      show_on_accept_on_trigger_character = false,
     },
-    cmdline = { enabled = false },
-    completion = {
-      list = { selection = { preselect = true, auto_insert = false } },
-      trigger = {
-        prefetch_on_insert = false,
-        show_on_accept_on_trigger_character = false,
-      },
-      menu = {
-        max_height = 12,
-        scrollbar = true,
-        draw = {
-          -- treesitter = { 'lsp' },
-          columns = {
-            { 'kind_icon' },
-            { 'label', 'label_description', gap = 1 },
-            { 'kind' },
-          },
-          -- components = {
-          --   kind_icon = {
-          --     text = function(ctx)
-          --       local kind_icon, _, _ = MiniIcons.get('lsp', ctx.kind)
-          --       return kind_icon .. ctx.icon_gap
-          --     end,
-          --   },
-          -- },
-        },
-      },
-      accept = {
-        auto_brackets = { enabled = false },
-      },
-      documentation = {
-        auto_show = true,
-        auto_show_delay_ms = 0,
-        window = {
-          border = 'padded',
+    menu = {
+      max_height = 12,
+      scrollbar = true,
+      draw = {
+        columns = {
+          { 'kind_icon' },
+          { 'label', 'label_description', gap = 1 },
+          { 'kind' },
         },
       },
     },
-    -- snippets = { preset = 'mini_snippets' },
-    sources = {
-      providers = {
-        lsp = {
-          transform_items = function(_, items)
-            for _, item in ipairs(items) do
-              if item.client_name == 'emmet_language_server' then item.score_offset = -15 end
-              if item.client_name == 'tsc' and item.label == 'Symbol' then item.score_offset = -50 end
-            end
-            return items
-          end,
-        },
-        snippets = {
-          opts = {
-            friendly_snippets = false,
-            search_paths = { vim.fn.stdpath('config') .. '/after/snippets' },
-            extended_filetypes = {
-              javascriptreact = { 'javascript' },
-              typescriptreact = { 'typescript' },
-            },
-          },
-        },
-      },
+    accept = {
+      auto_brackets = { enabled = false },
     },
-    fuzzy = {
-      implementation = 'rust',
-      -- WARNING
-      -- If you are using the Rust implementation but specify a custom Lua function for sorting,
-      -- the sorting process will fall back to Lua instead of being handled by Rust.
-      -- This can impact performance, particularly when working with large lists.
-      -- sorts = {
-      --   function(a, b) -- depriority emmet_language_server
-      --     if (a.client_name == nil or b.client_name == nil) or (a.client_name == b.client_name) then return end
-      --     return b.client_name == 'emmet_language_server'
-      --   end,
-      --   -- default sorts
-      --   'score',
-      --   'sort_text',
-      -- },
-      frecency = {
-        enabled = false,
-      },
-    },
-    signature = {
-      enabled = true,
-      trigger = {
-        show_on_trigger_character = false,
-        show_on_insert_on_trigger_character = false,
-      },
+    documentation = {
+      auto_show = true,
+      auto_show_delay_ms = 0,
       window = {
-        border = 'solid',
-        show_documentation = true,
+        border = 'padded',
       },
     },
-  })
+  },
+  sources = {
+    providers = {
+      lsp = {
+        transform_items = function(_, items)
+          for _, item in ipairs(items) do
+            if item.client_name == 'emmet_language_server' then item.score_offset = -15 end
+            if item.client_name == 'tsc' and item.label == 'Symbol' then item.score_offset = -50 end
+          end
+          return items
+        end,
+      },
+      snippets = {
+        opts = {
+          friendly_snippets = false,
+          search_paths = { vim.fn.stdpath('config') .. '/after/snippets' },
+          extended_filetypes = {
+            javascriptreact = { 'javascript' },
+            typescriptreact = { 'typescript' },
+          },
+        },
+      },
+    },
+  },
+  fuzzy = {
+    implementation = 'rust',
+    frecency = { enabled = false },
+  },
+  signature = {
+    enabled = true,
+    trigger = {
+      show_on_trigger_character = false,
+      show_on_insert_on_trigger_character = false,
+    },
+    window = {
+      border = 'solid',
+      show_documentation = true,
+    },
+  },
+})
 
-  -- Prevent blink.cmp from expanding $TM_SELECTED_TEXT with the clipboard register
-  require('blink.cmp.sources.snippets.default.builtin').lazy.TM_SELECTED_TEXT = nil
-end
-
--- later(function()
---   vim.pack.add({ 'https://github.com/akinsho/toggleterm.nvim' })
---
---   require('toggleterm').setup({
---     open_mapping = [[<M-i>]],
---     direction = 'tab',
---     start_in_insert = true,
---     shell = 'nu',
---   })
--- end)
+-- Prevent blink.cmp from expanding $TM_SELECTED_TEXT with the clipboard register
+require('blink.cmp.sources.snippets.default.builtin').lazy.TM_SELECTED_TEXT = nil

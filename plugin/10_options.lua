@@ -1,15 +1,3 @@
-vim.g.loaded_node_provider = 0
-vim.g.loaded_perl_provider = 0
-vim.g.loaded_python3_provider = 0
-vim.g.loaded_ruby_provider = 0
-
--- TODO: use builtin dir plugin (neovim 0.13)
-vim.g.netrw_altv = 1
-vim.g.netrw_browse_split = 4
-vim.g.netrw_liststyle = 3
-vim.g.netrw_preview = 1
-vim.g.netrw_winsize = 16
-
 vim.opt.backspace = { 'indent', 'eol', 'start', 'nostop' }
 vim.opt.breakindent = true
 vim.opt.clipboard = 'unnamedplus'
@@ -48,7 +36,7 @@ vim.opt.number = true
 -- vim.opt.path = { '.', '', '**' }
 vim.opt.pumheight = 16
 vim.opt.relativenumber = true
-vim.opt.ruler = false
+-- vim.opt.ruler = false
 vim.opt.scrolloff = 4
 vim.opt.shiftround = true
 vim.opt.shiftwidth = 0 -- number of space inserted for indentation; when zero the 'tabstop' value will be used
@@ -77,33 +65,31 @@ vim.opt.wildoptions = { 'pum', 'tagfile' } -- { 'fuzzy', 'pum', 'tagfile' }
 vim.opt.winborder = 'none'
 vim.opt.wrap = false
 
-do
-  vim.diagnostic.config({
-    virtual_text = {
-      severity = { min = vim.diagnostic.severity.INFO },
+vim.diagnostic.config({
+  virtual_text = {
+    severity = { min = vim.diagnostic.severity.INFO },
+  },
+  underline = {
+    severity = { min = vim.diagnostic.severity.HINT },
+  },
+  update_in_insert = true,
+  severity_sort = true,
+  float = {
+    focusable = true,
+    style = 'minimal',
+    border = 'solid',
+    source = true,
+    header = '',
+    prefix = '',
+  },
+  signs = {
+    priority = 0,
+    severity = { min = vim.diagnostic.severity.INFO },
+    text = {
+      [vim.diagnostic.severity.ERROR] = '󰅚',
+      [vim.diagnostic.severity.WARN] = '󰀪',
+      [vim.diagnostic.severity.INFO] = '󰋽',
+      [vim.diagnostic.severity.HINT] = '󰌶',
     },
-    underline = {
-      severity = { min = vim.diagnostic.severity.HINT },
-    },
-    update_in_insert = true,
-    severity_sort = true,
-    float = {
-      focusable = true,
-      style = 'minimal',
-      border = 'none',
-      source = true,
-      header = '',
-      prefix = '',
-    },
-    signs = {
-      priority = 0,
-      severity = { min = vim.diagnostic.severity.INFO },
-      text = {
-        [vim.diagnostic.severity.ERROR] = '󰅚',
-        [vim.diagnostic.severity.WARN] = '󰀪',
-        [vim.diagnostic.severity.INFO] = '󰋽',
-        [vim.diagnostic.severity.HINT] = '󰌶',
-      },
-    },
-  })
-end
+  },
+})
