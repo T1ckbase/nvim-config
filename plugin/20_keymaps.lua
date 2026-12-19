@@ -82,11 +82,12 @@ do
 end
 
 vim.keymap.set('n', '<leader>e', function()
-  if MiniFiles.close() == nil then MiniFiles.open() end
+  if MiniFiles.close() then return end
+  local buf_name = vim.api.nvim_buf_get_name(0)
+  local path = vim.uv.fs_stat(buf_name) and buf_name or nil
+  MiniFiles.open(path, false)
+  MiniFiles.reveal_cwd()
 end, { desc = 'Toggle Explorer' })
-
--- Disable `s` shortcut (use `cl` instead) for safer usage of 'mini.surround'
-vim.keymap.set({ 'n', 'x' }, 's', '<Nop>')
 
 vim.keymap.set('n', "<leader>f'", function() Snacks.picker.marks() end, { desc = 'Marks' })
 vim.keymap.set('n', '<leader>f/', function() Snacks.picker.search_history() end, { desc = 'Search History' })

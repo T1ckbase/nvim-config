@@ -427,6 +427,11 @@ vim.api.nvim_create_autocmd('User', {
   pattern = 'MiniFilesWindowOpen',
   callback = function(args) vim.api.nvim_win_set_config(args.data.win_id, { border = 'solid' }) end,
 })
+vim.api.nvim_create_autocmd('User', {
+  group = 'custom-config',
+  pattern = 'MiniFilesActionMove',
+  callback = function(args) Snacks.rename.on_rename_file(args.data.from, args.data.to) end,
+})
 
 require('mini.git').setup()
 
